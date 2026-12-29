@@ -75,7 +75,7 @@ button:disabled{opacity:.5}
 </form>
 </main>
 <script>
-const URL_API = "TAMPAL_URL_WEB_APP_DI_SINI";
+const URL_API = "https://script.google.com/macros/s/AKfycbyx9sab8XEMu6ytfGDAzoaWIv5krHiukiw0mWSvUiq7Uh9xdmX_7h6qWlJQabViLHYt/exec";
 const f = document.getElementById('f'), btn = document.getElementById('btn'), msg = document.getElementById('msg');
 fetch(URL_API).then(r=>r.json()).then(d=>{
   document.querySelector('.thn').textContent = d.tahun;

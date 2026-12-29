@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sewa Loker Buku | Koperasi SMK Convent Bukit Nanas</title>
+<style>
+:root{--navy:#1c1470;--red:#c4161c;--bg:#eef0f8;--card:#fff;--ink:#17172b;--line:#c5c8dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+header{background:var(--navy);color:#fff;text-align:center;padding:24px 16px;border-bottom:6px solid var(--red)}
+header img{width:80px;background:#fff;border-radius:8px;padding:4px}
+h1{font-size:1.4rem;margin:8px 0 0}
+main{max-width:620px;margin:auto;padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:14px}
+h2{font-size:1.1rem;color:var(--navy);margin:0 0 8px}
+label{display:block;font-weight:600;margin-top:12px}
+input,select{width:100%;padding:10px;font:inherit;border:1px solid var(--line);border-radius:6px;margin-top:4px;background:#fff}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+table{width:100%;border-collapse:collapse}td{border:1px solid var(--line);padding:8px}
+.cek{display:flex;gap:10px;font-weight:400}.cek input{width:auto;margin:5px 0}
+#qr{display:block;max-width:220px;width:100%;margin:12px auto}
+button{width:100%;padding:14px;font:600 1.05rem system-ui;background:var(--red);color:#fff;border:0;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.5}
+#msg{font-weight:600;text-align:center;min-height:1.5em}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Lencana sekolah">
+  <h1>Sewa Loker Buku <span class="thn"></span></h1>
+  <div>Koperasi SMK Convent Bukit Nanas</div>
+</header>
+<main>
+<p id="baki"></p>
+<form id="f">
+<section>
+  <h2>Maklumat murid</h2>
+  <label>Nama penuh<input name="nama" required></label>
+  <div class="dua">
+    <label>Tingkatan<select name="tingkatan" required><option value="">Pilih</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+    <label>Kelas<select name="kelas" required><option value="">Pilih</option><option>C</option><option>B</option><option>N</option><option>E</option><option>R</option><option>S</option></select></label>
+  </div>
+  <label>No. kad pengenalan<input name="ic" required inputmode="numeric" pattern="\d{6}-?\d{2}-?\d{4}" placeholder="12 digit"></label>
+  <label>Email<input name="email" type="email" required></label>
+  <label>Ulang email<input name="email2" type="email" required></label>
+  <label>Nama ibu/bapa/penjaga<input name="penjaga" required></label>
+  <label>No. telefon ibu/bapa/penjaga<input name="telefon" type="tel" required></label>
+</section>
+<section>
+  <h2>Bayaran</h2>
+  <table><tr><td>Sewa</td><td>RM 70.00</td></tr><tr><td>Deposit</td><td>RM 30.00</td></tr><tr><td><b>Jumlah</b></td><td><b>RM 100.00</b></td></tr></table>
+  <!-- TUKAR: maklumat akaun koperasi -->
+  <p>Bank: <b>NAMA BANK</b><br>No. akaun: <b>0000000000</b><br>Nama akaun: <b>KOPERASI SMK CONVENT BUKIT NANAS</b></p>
+  <img id="qr" src="qr.png" alt="Kod QR bayaran">
+  <label>No. rujukan transaksi (seperti pada resit)<input name="trx" required minlength="6"></label>
+  <label>Muat naik resit (gambar atau PDF, maksimum 4MB)<input id="resit" type="file" accept="image/*,application/pdf" required></label>
+</section>
+<section>
+  <h2>Surat aku janji</h2>
+  <p>Deposit <b>tidak</b> akan dikembalikan sekiranya:</p>
+  <ol>
+    <li>saya tidak memulangkan kunci pada masa yang ditetapkan</li>
+    <li>kunci loker hilang atau rosak</li>
+    <li>saya meletakkan barang larangan di dalam loker</li>
+    <li>barang peribadi saya masih di loker selepas pemulangan kunci dilaksanakan</li>
+  </ol>
+  <p>Saya berjanji akan menjaga loker yang disewa dengan sebaik mungkin dan memahami peraturan dalam aku janji ini.</p>
+  <label class="cek"><input type="checkbox" required>Saya (murid) bersetuju.</label>
+  <label class="cek"><input type="checkbox" required>Ibu/bapa/penjaga saya telah membaca dan bersetuju.</label>
+  <label class="cek"><input type="checkbox" required>Saya bersetuju maklumat ini digunakan oleh koperasi untuk urusan sewaan loker.</label>
+</section>
+<button id="btn">Hantar permohonan</button>
+<p id="msg" role="status"></p>
+</form>
+</main>
+<script>
+const URL_API = "TAMPAL_URL_WEB_APP_DI_SINI";
+const f = document.getElementById('f'), btn = document.getElementById('btn'), msg = document.getElementById('msg');
+fetch(URL_API).then(r=>r.json()).then(d=>{
+  document.querySelector('.thn').textContent = d.tahun;
+  document.getElementById('baki').textContent = d.baki > 0 ? `Loker masih ada: ${d.baki}` : 'Semua loker telah habis disewa.';
+  if (d.tutup) document.getElementById('baki').textContent = d.tutup;
+  else document.getElementById('baki').textContent += `. Tarikh tutup: ${d.akhir}`;
+  btn.disabled = d.baki <= 0 || !!d.tutup;
+  f.hidden = !!d.tutup;
+}).catch(()=>{});
+f.onsubmit = async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(f));
+  const file = document.getElementById('resit').files[0];
+  if (d.email.toLowerCase() !== d.email2.toLowerCase()) return msg.textContent = 'Email tidak sama. Sila semak semula.';
+  if (file.size > 4*1024*1024) return msg.textContent = 'Resit melebihi 4MB. Sila guna fail yang lebih kecil.';
+  btn.disabled = true; msg.textContent = 'Sedang dihantar, jangan tutup halaman ini…';
+  try {
+    d.resit = await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});
+    const r = await (await fetch(URL_API,{method:'POST',body:JSON.stringify(d)})).json();
+    msg.textContent = r.mesej;
+    if (r.ok) { f.reset(); btn.textContent = 'Permohonan dihantar'; } else btn.disabled = false;
+  } catch { msg.textContent = 'Tidak dapat dihantar. Semak email anda dahulu, kemudian cuba lagi.'; btn.disabled = false; }
+};
+</script>
+</body>
+</html>
